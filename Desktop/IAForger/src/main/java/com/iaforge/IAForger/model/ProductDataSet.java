@@ -8,5 +8,5 @@ import jakarta.persistence.Id;
 
 @Entity
 public class ProductDataSet extends ProductGeneral{
-
+    private
 }
