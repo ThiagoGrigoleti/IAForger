@@ -1,56 +1,76 @@
-import com.iaforge.IAForger.DTO.PurchaseRequest;
-import com.iaforge.IAForger.DTO.PurchaseResponse;
+import com.iaforge.IAForger.DTO.PurchaseRequestDTO;
 import com.iaforge.IAForger.model.Purchase;
+import com.iaforge.IAForger.model.User;
+import com.iaforge.IAForger.repository.ProductRepository;
+import com.iaforge.IAForger.repository.PurchaseRepository;
+import com.iaforge.IAForger.repository.UserRepository;
+import jakarta.transaction.Transactional;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.boot.context.config.ConfigDataResourceNotFoundException;
+import org.springframework.stereotype.Service;
+
+import javax.naming.InsufficientResourcesException;
+import java.time.LocalDateTime;
 
 @Service
-@RequiredArgsConstructor
-public class PurchaseService {
+public class PurchaseServiceImpl implements PurchaseService {
+
+    private final UserRepository userRepository;
+    private final ProductRepository productRepository;
     private final PurchaseRepository purchaseRepository;
-    private final ProductService productService;
-    private final UserService userService;
-    private final RabbitMQProducer rabbitMQProducer;
 
+    public PurchaseServiceImpl(
+            UserRepository userRepository,
+            ProductRepository productRepository,
+            PurchaseRepository purchaseRepository
+    ) {
+        this.userRepository = userRepository;
+        this.productRepository = productRepository;
+        this.purchaseRepository = purchaseRepository;
+    }
+
+    @Override
     @Transactional
-    public PurchaseResponse createPurchase(PurchaseRequest request, String username) {
-        User user = userService.findByUsername(username);
-        Product product = productService.getProductById(request.getProductId());
+    public PurchaseResponseDTO processPurchase(@NotNull PurchaseRequestDTO request, String username)
+            throws InsufficientBalanceException, ResourceNotFoundException, InsufficientResourcesException {
 
-        // Simulação de integração com gateway de pagamento
-        String transactionId = simulatePaymentProcessing(request);
+        User user = userRepository.findById(user.getId())
+                .orElseThrow(() -> new ConfigDataResourceNotFoundException("Usuário não encontrado"));
 
-        Purchase purchase = Purchase.builder()
-                .user(user)
-                .product(product)
-                .purchaseDate(LocalDateTime.now())
-                .status(PurchaseStatus.COMPLETED)
-                .transactionId(transactionId)
-                .amountPaid(product.getPrice())
-                .build();
+        Product product = productRepository.findById(request.getProductId())
+                .orElseThrow(() -> new ConfigDataResourceNotFoundException("Produto não encontrado"));
 
-        Purchase savedPurchase = purchaseRepository.save(purchase);
+        if(user.getBalance() < product.getPrice()) {
+            throw new InsufficientResourcesException("Saldo insuficiente");
+        }
 
-        // Envia mensagem para RabbitMQ
-        rabbitMQProducer.sendPurchaseConfirmation(savedPurchase);
+        // Atualiza saldo
+        user.setBalance(user.getBalance() - product.getPrice());
+        userRepository.save(user);
 
-        return mapToResponse(savedPurchase);
+        // Registra a compra
+        Purchase purchase = new Purchase();
+        purchase.setUser(user);
+        purchase.setProduct(product);
+        purchase.setPurchaseDate(LocalDateTime.now());
+        purchaseRepository.save(purchase);
+
+        return new PurchaseResponseDTO(
+                "Compra realizada com sucesso",
+                product.getName(),
+                product.getPrice()
+        );
     }
 
-    private String simulatePaymentProcessing(PurchaseRequest request) {
-        // Integração real viria aqui (ex: Stripe, PayPal)
-        return "TX-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-    }
-
-    private PurchaseResponse mapToResponse(Purchase purchase) {
-        return PurchaseResponse.builder()
-                .id(purchase.getId())
-                .productName(purchase.getProduct().getName())
-                .userEmail(purchase.getUser().getEmail())
-                .purchaseDate(purchase.getPurchaseDate())
-                .status(purchase.getStatus().name())
-                .transactionId(purchase.getTransactionId())
-                .amountPaid(purchase.getAmountPaid())
-                .downloadUrl(purchase.getProduct().getFileUrl())
-                .build();
+    @Override
+    public List<PurchaseResponseDTO> getUserPurchaseHistory(String username) {
+        return purchaseRepository.findByUserUsername(username)
+                .stream()
+                .map(p -> new PurchaseResponseDTO(
+                        "Compra #" + p.getId(),
+                        p.getProduct().getName(),
+                        p.getProduct().getPrice()
+                ))
+                .toList();
     }
 }
-

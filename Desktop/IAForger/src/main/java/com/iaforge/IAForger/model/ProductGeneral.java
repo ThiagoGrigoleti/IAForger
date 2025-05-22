@@ -1,12 +1,10 @@
 package com.iaforge.IAForger.model;
 
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 @Entity
+@Table(name = "products")
 public class ProductGeneral {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -15,6 +13,7 @@ public class ProductGeneral {
     private String name;
     private String description;
     private String category;
+
 
     //Getters e Setters
     public void setId(Long id) {this.id = id;}
