@@ -1,7 +1,7 @@
 package com.iaforge.IAForger.service;
 
-import com.iaforge.IAForger.DTO.UserRequestDTO;
-import com.iaforge.IAForger.DTO.UserResponseDTO;
+import com.iaforge.IAForger.DTO.User.UserRequestDTO;
+import com.iaforge.IAForger.DTO.User.UserResponseDTO;
 import com.iaforge.IAForger.exception.EmailAlreadyExistsException;
 import com.iaforge.IAForger.exception.InvalidRoleException;
 import com.iaforge.IAForger.exception.UsernameAlreadyExistsException;
@@ -14,9 +14,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
 import java.util.HashSet;
-import java.util.Optional;
 import java.util.Set;
 
 @Service

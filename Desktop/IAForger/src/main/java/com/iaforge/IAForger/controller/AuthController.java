@@ -1,6 +1,6 @@
 import com.iaforge.IAForger.DTO.LoginRequest;
 import com.iaforge.IAForger.DTO.LoginResponse;
-import com.iaforge.IAForger.DTO.UserRequestDTO;
+import com.iaforge.IAForger.DTO.User.UserRequestDTO;
 import com.iaforge.IAForger.exceptions.EmailAlreadyExistsException;
 import com.iaforge.IAForger.security.JwtUtils;
 import com.iaforge.IAForger.service.AuthService;

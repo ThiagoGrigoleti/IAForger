@@ -1,6 +1,6 @@
 package com.iaforge.IAForger.service;
 
-import com.iaforge.IAForger.DTO.UserRequestDTO;
+import com.iaforge.IAForger.DTO.User.UserRequestDTO;
 import com.iaforge.IAForger.exceptions.EmailAlreadyExistsException;
 import com.iaforge.IAForger.model.User;
 import com.iaforge.IAForger.repository.UserRepository;

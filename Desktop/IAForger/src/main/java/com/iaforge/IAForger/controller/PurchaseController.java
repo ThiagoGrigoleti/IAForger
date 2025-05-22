@@ -1,7 +1,7 @@
 package com.iaforge.IAForger.controller;
 
-import com.iaforge.IAForger.DTO.PurchaseRequestDTO;
-import com.iaforge.IAForger.DTO.PurchaseResponseDTO;
+import com.iaforge.IAForger.DTO.Purchase.PurchaseRequestDTO;
+import com.iaforge.IAForger.DTO.Purchase.PurchaseResponseDTO;
 import com.iaforge.IAForger.exceptions.InsufficientBalanceException;
 import com.iaforge.IAForger.exceptions.ResourceNotFoundException;
 import com.iaforge.IAForger.service.PurchaseService;

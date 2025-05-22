@@ -1,7 +1,7 @@
 package com.iaforge.IAForger.controller;
 
-import com.iaforge.IAForger.DTO.UserRequestDTO;
-import com.iaforge.IAForger.DTO.UserResponseDTO;
+import com.iaforge.IAForger.DTO.User.UserRequestDTO;
+import com.iaforge.IAForger.DTO.User.UserResponseDTO;
 import com.iaforge.IAForger.repository.UserRepository;
 import com.iaforge.IAForger.service.UserService;
 import jakarta.validation.Valid;

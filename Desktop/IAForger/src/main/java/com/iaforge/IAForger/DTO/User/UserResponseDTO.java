@@ -1,7 +1,6 @@
-package com.iaforge.IAForger.DTO;
+package com.iaforge.IAForger.DTO.User;
 
 import com.iaforge.IAForger.model.UserRole;
-import com.iaforge.IAForger.roles.UserRole;
 
 import java.util.Set;
 

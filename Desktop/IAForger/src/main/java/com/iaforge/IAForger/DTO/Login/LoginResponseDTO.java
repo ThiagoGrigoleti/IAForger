@@ -1,4 +1,4 @@
-package com.iaforge.IAForger.DTO;
+package com.iaforge.IAForger.DTO.Login;
 
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;

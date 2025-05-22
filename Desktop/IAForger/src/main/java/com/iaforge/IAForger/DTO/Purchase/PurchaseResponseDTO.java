@@ -1,4 +1,4 @@
-package com.iaforge.IAForger.DTO;
+package com.iaforge.IAForger.DTO.Purchase;
 
 import org.jetbrains.annotations.NotNull;
 

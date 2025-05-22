@@ -1,4 +1,4 @@
-package com.iaforge.IAForger.DTO;
+package com.iaforge.IAForger.DTO.Transaction;
 
 import jakarta.validation.constraints.*;
 

@@ -1,7 +1,7 @@
 package com.iaforge.IAForger.service;
 
-import com.iaforge.IAForger.DTO.TransactionRequestDTO;
-import com.iaforge.IAForger.DTO.TransactionResponseDTO;
+import com.iaforge.IAForger.DTO.Transaction.TransactionRequestDTO;
+import com.iaforge.IAForger.DTO.Transaction.TransactionResponseDTO;
 import com.iaforge.IAForger.exception.InvalidTransactionTypeException;
 import com.iaforge.IAForger.exception.InsufficientFundsException;
 import com.iaforge.IAForger.model.Transaction;

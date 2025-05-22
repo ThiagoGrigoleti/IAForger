@@ -1,4 +1,4 @@
-package com.iaforge.IAForger.DTO;
+package com.iaforge.IAForger.DTO.Purchase;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

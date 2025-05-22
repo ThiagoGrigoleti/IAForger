@@ -1,4 +1,4 @@
-import com.iaforge.IAForger.DTO.PurchaseRequestDTO;
+import com.iaforge.IAForger.DTO.Purchase.PurchaseRequestDTO;
 import com.iaforge.IAForger.model.Purchase;
 import com.iaforge.IAForger.model.User;
 import com.iaforge.IAForger.repository.ProductRepository;

@@ -1,7 +1,7 @@
 package com.iaforge.IAForger.controller;
 
-import com.iaforge.IAForger.DTO.TransactionRequestDTO;
-import com.iaforge.IAForger.DTO.TransactionResponseDTO;
+import com.iaforge.IAForger.DTO.Transaction.TransactionRequestDTO;
+import com.iaforge.IAForger.DTO.Transaction.TransactionResponseDTO;
 import com.iaforge.IAForger.service.TransactionService;
 import jakarta.validation.Valid;
 import org.jetbrains.annotations.NotNull;
