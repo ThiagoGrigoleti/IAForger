@@ -1,61 +1,34 @@
 package com.iaforge.IAForger.DTO;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 
 public class UserRequestDTO {
-    @NotBlank(message = "Password cannot be blank")
+    @NotBlank(message = "Username é obrigatório")
+    private String username;
+
+    @NotBlank(message = "Email é obrigatório")
+    @Email(message = "Email inválido")
+    private String email;
+
+    @NotBlank(message = "Senha é obrigatória")
+    @Size(min = 8, message = "Senha deve ter pelo menos 8 caracteres")
     private String password;
 
-    @NotNull(message = "User ID cannot be null")
-    private Long userID;
+    private String role; // OWNER, SELLER ou CUSTOMER
 
-    @NotBlank(message = "Full name cannot be blank")
-    private String fullName;
-
-    // Construtor padrão (obrigatório para frameworks como Spring)
-    public UserRequestDTO() {
-    }
-
-    // Construtor com todos os campos
-    public UserRequestDTO(String password, Long userID, String fullName) {
-        this.password = password;
-        this.userID = userID;
-        this.fullName = fullName;
-    }
+    // Construtor padrão
+    public UserRequestDTO() {}
 
     // Getters e Setters
-    public String getPassword() {
-        return password;
-    }
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
 
-    public void setPassword(String password) {
-        this.password = password;
-    }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
 
-    public Long getUserID() {
-        return userID;
-    }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
 
-    public void setUserID(Long userID) {
-        this.userID = userID;
-    }
-
-    public String getFullName() {
-        return fullName;
-    }
-
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
-    }
-
-    // toString() para logging/debug
-    @Override
-    public String toString() {
-        return "UserRequestDTO{" +
-                "password='[PROTECTED]'" +
-                ", userID=" + userID +
-                ", fullName='" + fullName + '\'' +
-                '}';
-    }
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
 }

@@ -1,35 +1,39 @@
 package com.iaforge.IAForger.DTO;
 
+import com.iaforge.IAForger.model.UserRole;
+import com.iaforge.IAForger.roles.UserRole;
 
-import org.jetbrains.annotations.NotNull;
-import org.springframework.http.HttpStatus;
+import java.util.Set;
 
-import java.time.LocalDateTime;
+public class UserResponseDTO {
+    private Long id;
+    private String username;
+    private String email;
+    private Double balance;
+    private Set<UserRole> roles;
 
-public class UserResponseDTO<T> {
-    private String status;
-    private int code;
-    private String message;
-    private T data;
-    private LocalDateTime timestamp;
+    public UserResponseDTO() {}
 
-
-    public static <T> UserResponseDTO<T> success(T data, String message) {
-        return UserResponseDTO.<T>builder()
-                .status("success")
-                .code(HttpStatus.OK.value())
-                .message(message)
-                .data(data)
-                .timestamp(LocalDateTime.now())
-                .build();
+    public UserResponseDTO(Long id, String username, String email,
+                           Double balance, Set<com.iaforge.IAForger.roles.UserRole> roles) {
+        this.id = id;
+        this.username = username;
+        this.email = email;
+        this.balance = balance;
+        this.roles = roles;
     }
 
-    public static UserResponseDTO<Object> error(String message, @NotNull HttpStatus status) {
-        return UserResponseDTO.builder()
-                .status("error")
-                .code(status.value())
-                .message(message)
-                .timestamp(LocalDateTime.now())
-                .build();
-    }
+    // Getters
+    public Long getId() { return id; }
+    public String getUsername() { return username; }
+    public String getEmail() { return email; }
+    public Double getBalance() { return balance; }
+    public Set<UserRole> getRoles() { return roles; }
+
+    // Setters (opcional para atualizações)
+    public void setId(Long id) { this.id = id; }
+    public void setUsername(String username) { this.username = username; }
+    public void setEmail(String email) { this.email = email; }
+    public void setBalance(Double balance) { this.balance = balance; }
+    public void setRoles(Set<UserRole> roles) { this.roles = roles; }
 }

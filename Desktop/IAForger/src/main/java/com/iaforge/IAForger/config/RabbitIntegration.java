@@ -33,7 +33,7 @@ public class RabbitMQConfig {
 
 // Producer
 @Component
-@RequiredArgsConstructor
+
 public class RabbitMQProducer {
     private final RabbitTemplate rabbitTemplate;
 
