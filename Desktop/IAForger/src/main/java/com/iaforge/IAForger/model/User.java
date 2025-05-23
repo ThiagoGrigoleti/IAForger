@@ -15,6 +15,13 @@ public class User {
     private String password;
     private String role;
 
+    public User(String name, String email, String role, String password) {
+        this.username = name;
+        this.email = email;
+        this.role = role;
+        this.password = password;
+    }
+
     //Getters e Setters
     public Long getId() {return id;}
     public String getEmail() {return email;}
