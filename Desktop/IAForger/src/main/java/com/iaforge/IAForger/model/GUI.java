@@ -139,13 +139,32 @@ public class GUI extends JFrame {
 
             String password = new String(passwordField.getPassword());
         //--------------------------------------------------------------------------//
-            PasswordVerification usernameModel = new PasswordVerification();
-            usernameModel.setUsername(user);
+            PasswordVerification pv = new PasswordVerification(); // Você chamou de usernameModel, mantive pv para clareza
+            pv.setUsername(user); // Define o nome de usuário para buscar no banco
 
+            String[] storedCredentials = pv.getStoredPassword(); // Busca [hash, salt] do banco
 
+            if (storedCredentials != null) {
+                // storedCredentials[0] é o hash_password
+                // storedCredentials[1] é o salt_password
+                boolean isLoginSuccessful = PasswordVerification.verifyPassword(
+                        password,             // Senha que o usuário digitou
+                        storedCredentials[0], // Hash armazenado no banco
+                        storedCredentials[1]  // Salt armazenado no banco
+                );
 
-
-            // TODO: Adicionar lógica de autenticação real
+                if (isLoginSuccessful) {
+                    JOptionPane.showMessageDialog(this, "Login bem-sucedido!");
+                    // Aqui você pode fechar a janela de login e abrir a próxima janela da aplicação
+                    // this.dispose();
+                    // new JanelaPrincipalApp().setVisible(true); // Exemplo
+                } else {
+                    JOptionPane.showMessageDialog(this, "Nome de usuário ou senha incorretos.", "Falha no Login", JOptionPane.ERROR_MESSAGE);
+                }
+            } else {
+                // Usuário não encontrado no banco (getStoredPassword retornou null)
+                JOptionPane.showMessageDialog(this, "Nome de usuário ou senha incorretos.", "Falha no Login", JOptionPane.ERROR_MESSAGE);
+            }// TODO: Adicionar lógica de autenticação real
 
         //--------------------------------------------------------------------------//
             System.out.println("User: " + user + ", Pass: " + password);

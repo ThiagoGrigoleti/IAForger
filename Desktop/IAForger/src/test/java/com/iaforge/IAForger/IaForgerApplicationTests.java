@@ -9,5 +9,4 @@ class IaForgerApplicationTests {
 	@Test
 	void contextLoads() {
 	}
-
 }
