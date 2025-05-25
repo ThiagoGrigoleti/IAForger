@@ -1,4 +1,6 @@
-package com.iaforge.IAForger.model;
+package com.iaforge.IAForger.view;
+
+import com.iaforge.IAForger.model.*;
 
 import java.util.Base64;
 import javax.swing.*;
@@ -17,10 +19,6 @@ class JanelaCadastro extends JFrame {
         formPanel.add(new JLabel("Name:"));
         nameField = new JTextField(20);
         formPanel.add(nameField);
-
-        formPanel.add(new JLabel("Role:"));
-        roleField = new JTextField(20);
-        formPanel.add(roleField);
 
         formPanel.add(new JLabel("E-mail:"));
         emailField = new JTextField(20);
@@ -62,14 +60,16 @@ class JanelaCadastro extends JFrame {
         String email = emailField.getText();
         String plainPassword = new String(passwordField.getPassword());
 
-        if (name.trim().isEmpty() || role.trim().isEmpty() || email.trim().isEmpty() || plainPassword.isEmpty()) {
+        if (name.trim().isEmpty() || email.trim().isEmpty() || plainPassword.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Todos os campos são obrigatórios.", "Erro de Validação", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         try {
             User user = new User();
-            user.setUser(name, email, role);
+            user.setUsername(name);
+            user.setEmail(email);
+            user.setRole("CUSTOMER");
 
             byte[] saltBytes = PasswordUtils.generateSalt();
             String saltString = Base64.getEncoder().encodeToString(saltBytes);
@@ -78,8 +78,8 @@ class JanelaCadastro extends JFrame {
             user.setSalt_password(saltString);
             user.setHash_password(hashedPassword);
 
-            UserDAO newUSerDAO = new UserDAO();
-            newUSerDAO.add(user);
+            UserManagementDAOImpl newUSerDAO = new UserManagementDAOImpl(); // Use a implementação do DAO
+            newUSerDAO.addUser(user);
 
             JOptionPane.showMessageDialog(this, "Usuário cadastrado com sucesso!");
             nameField.setText("");
@@ -118,64 +118,66 @@ public class GUI extends JFrame {
 
         pack();
         setLocationRelativeTo(null);
-        setDefaultCloseOperation(EXIT_ON_CLOSE); // Fecha a aplicação se esta janela for fechada
-        // setVisible(true); // Será definido no main
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
     }
 
     private void login() {
 
-        String user = JOptionPane.showInputDialog(this, "Enter user:",
+        String usernameInput = JOptionPane.showInputDialog(this, "Enter user:",
                 "LOGIN", JOptionPane.PLAIN_MESSAGE);
-        if (user == null || user.trim().isEmpty()) {
+        if (usernameInput == null || usernameInput.trim().isEmpty()) {
             return; // Usuário cancelou ou não inseriu nada
         }
 
         JPasswordField passwordField = new JPasswordField();
         int option = JOptionPane.showConfirmDialog(this,
-                passwordField, "Enter password for " + user + ":",
+                passwordField, "Enter password for " + usernameInput + ":",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
 
         if (option == JOptionPane.OK_OPTION) {
+            String plainPasswordInput = new String(passwordField.getPassword());
 
-            String password = new String(passwordField.getPassword());
-        //--------------------------------------------------------------------------//
-            PasswordVerification pv = new PasswordVerification(); // Você chamou de usernameModel, mantive pv para clareza
-            pv.setUsername(user); // Define o nome de usuário para buscar no banco
+            UserManagementDAO userDAO = new UserManagementDAOImpl();
+            User user = userDAO.getUserByUsername(usernameInput);
 
-            String[] storedCredentials = pv.getStoredPassword(); // Busca [hash, salt] do banco
+            if (user != null) {
 
-            if (storedCredentials != null) {
-                // storedCredentials[0] é o hash_password
-                // storedCredentials[1] é o salt_password
-                boolean isLoginSuccessful = PasswordVerification.verifyPassword(
-                        password,             // Senha que o usuário digitou
-                        storedCredentials[0], // Hash armazenado no banco
-                        storedCredentials[1]  // Salt armazenado no banco
+                boolean passwordMatch = PasswordVerification.verifyPassword(
+                        plainPasswordInput,
+                        user.getHash_password(),
+                        user.getSalt_password()
                 );
 
-                if (isLoginSuccessful) {
-                    JOptionPane.showMessageDialog(this, "Login bem-sucedido!");
-                    // Aqui você pode fechar a janela de login e abrir a próxima janela da aplicação
-                    // this.dispose();
-                    // new JanelaPrincipalApp().setVisible(true); // Exemplo
+                if (passwordMatch) {
+                    //verifica o 'role'
+                   // JOptionPane.showMessageDialog(this, "Login bem-sucedido!");
+                    this.dispose(); // Fecha a janela de login
+
+                    if ("admin".equalsIgnoreCase(user.getRole())) {
+                        //administrador
+                        SwingUtilities.invokeLater(() -> {
+                            AdminUserManagementView adminView = new AdminUserManagementView();
+                            adminView.setVisible(true);
+                        });
+                    } else {
+                        // Não é administrador, abrir uma janela de usuário comum
+                        // TODO: Substituir pela sua janela de usuário padrão
+                        SwingUtilities.invokeLater(() -> {
+                            // Exemplo: new StandardUserView(user).setVisible(true);
+                            JOptionPane.showMessageDialog(null, "Bem-vindo, " + user.getUsername() + "! (Área do usuário padrão)");
+                            // Para reabrir a tela de login/sign-up como placeholder:
+                            // new GUI().setVisible(true);
+                        });
+                    }
                 } else {
+                    // Senha incorreta
                     JOptionPane.showMessageDialog(this, "Nome de usuário ou senha incorretos.", "Falha no Login", JOptionPane.ERROR_MESSAGE);
                 }
             } else {
-                // Usuário não encontrado no banco (getStoredPassword retornou null)
+                // User não encontrado
                 JOptionPane.showMessageDialog(this, "Nome de usuário ou senha incorretos.", "Falha no Login", JOptionPane.ERROR_MESSAGE);
-            }// TODO: Adicionar lógica de autenticação real
-
-        //--------------------------------------------------------------------------//
-            System.out.println("User: " + user + ", Pass: " + password);
-            JOptionPane.showMessageDialog(this, "Login attempt (simulated).");
-            // Se o login for bem-sucedido, você pode fechar esta janela (dispose())
-            // e abrir uma janela de dashboard, por exemplo.
-            // this.dispose();
-            // new DashboardWindow().setVisible(true);
+            }
         }
-        // Se você usou setVisible(false) no início, reexiba a janela aqui
-        // setVisible(true);
     }
 
     private void openSignInWindow() {
