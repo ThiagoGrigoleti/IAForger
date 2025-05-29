@@ -15,7 +15,6 @@ public class UserManagementDAOImpl implements UserManagementDAO {
 
     @Override
     public boolean addUser(User user) {
-        // Este método é baseado no seu UserDAO.java
         String sql = "INSERT INTO User (username, hash_password, salt_password, email, role) VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = conectar();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -38,7 +37,7 @@ public class UserManagementDAOImpl implements UserManagementDAO {
     @Override
     public List<User> getAllUsers() {
         List<User> users = new ArrayList<>();
-        String sql = "SELECT id, username, email, role, hash_password, salt_password FROM User"; // Adicionei hash e salt se precisar deles na listagem por algum motivo (geralmente não para display)
+        String sql = "SELECT id, username, email, role, hash_password, salt_password FROM User";
         try (Connection conn = conectar();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
@@ -49,8 +48,8 @@ public class UserManagementDAOImpl implements UserManagementDAO {
                 user.setUsername(rs.getString("username"));
                 user.setEmail(rs.getString("email"));
                 user.setRole(rs.getString("role"));
-                user.setHash_password(rs.getString("hash_password")); // Opcional carregar aqui
-                user.setSalt_password(rs.getString("salt_password")); // Opcional carregar aqui
+                user.setHash_password(rs.getString("hash_password"));
+                user.setSalt_password(rs.getString("salt_password"));
                 users.add(user);
             }
         } catch (SQLException e) {
@@ -113,8 +112,6 @@ public class UserManagementDAOImpl implements UserManagementDAO {
 
     @Override
     public boolean updateUser(User user) {
-        // IMPORTANTE: Decida se o admin pode alterar a senha diretamente ou se deve haver um "reset".
-        // Este exemplo atualiza username, email e role. A senha/hash/salt não são alterados aqui.
         String sql = "UPDATE User SET username = ?, email = ?, role = ? WHERE id = ?";
         try (Connection conn = conectar();
              PreparedStatement stmt = conn.prepareStatement(sql)) {

@@ -28,24 +28,4 @@ public class UserDAO extends JFrame {
             System.out.println("Erro ao adicionar: " + e.getMessage());
         }
     }
-
-//    public String userCheck() {
-//        String sql = "SELECT password FROM user";
-//        String user, temp = "";
-//
-//        try (Connection conn = conectar(); Statement stmt = conn.createStatement(); ResultSet rs = stmt.executeQuery(sql)) {
-//            temp = rs.getString("username");
-//
-//        } catch (SQLException e) {
-//            System.out.println("Erro ao listar: " + e.getMessage());
-//        }
-//        user = temp;
-//        System.out.println("user");
-//        return null;
-//
-//
-//    }
-//    public static void main (String[] args) {
-//        UserDAO p = new UserDAO();
-//    }
 }
