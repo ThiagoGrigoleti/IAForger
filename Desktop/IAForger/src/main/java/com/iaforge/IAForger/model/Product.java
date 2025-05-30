@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "products")
-public class ProductGeneral {
+public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
@@ -13,7 +13,6 @@ public class ProductGeneral {
     private String name;
     private String description;
     private String category;
-
 
     //Getters e Setters
     public void setId(Long id) {this.id = id;}

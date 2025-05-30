@@ -1,3 +1,5 @@
+package com.iaforge.IAForger.controller;
+
 import com.iaforge.IAForger.DTO.LoginRequest;
 import com.iaforge.IAForger.DTO.LoginResponse;
 import com.iaforge.IAForger.DTO.User.UserRequestDTO;

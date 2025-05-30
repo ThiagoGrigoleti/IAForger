@@ -1,21 +1,24 @@
 package com.iaforge.IAForger.service;
 
+import com.iaforge.IAForger.DTO.*;
 import com.iaforge.IAForger.DTO.User.UserRequestDTO;
 import com.iaforge.IAForger.DTO.User.UserResponseDTO;
 import com.iaforge.IAForger.exception.EmailAlreadyExistsException;
+import com.iaforge.IAForger.exception.*
 import com.iaforge.IAForger.exception.InvalidRoleException;
 import com.iaforge.IAForger.exception.UsernameAlreadyExistsException;
-import com.iaforge.IAForger.roles.UserRole;
+import com.iaforge.IAForger.exception.*;
 import com.iaforge.IAForger.model.User;
+import com.iaforge.IAForger.model.UserRole;
 import com.iaforge.IAForger.repository.UserRepository;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class UserService {
@@ -28,41 +31,61 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public UserResponseDTO registerUser(@NotNull UserRequestDTO userRequest) {
-        if (userRepository.existsByEmail(userRequest.getEmail())) {
+    @Transactional
+    public UserResponseDTO createUser(@NotNull UserRequestDTO requestDTO) {
+        // Validação de email único
+        if (userRepository.existsByEmail(requestDTO.getEmail())) {
             throw new EmailAlreadyExistsException("Email já cadastrado");
         }
 
-        if (userRepository.existsByUsername(userRequest.getUsername())) {
+        // Validação de username único
+        if (userRepository.existsByUsername(requestDTO.getUsername())) {
             throw new UsernameAlreadyExistsException("Username já está em uso");
         }
 
-        User newUser = new User();
-        newUser.setUsername(userRequest.getUsername());
-        newUser.setEmail(userRequest.getEmail());
-        newUser.setPassword(passwordEncoder.encode(userRequest.getPassword()));
+        User user = new User();
+        user.setUsername(requestDTO.getUsername());
+        user.setEmail(requestDTO.getEmail());
+        user.setPassword(passwordEncoder.encode(requestDTO.getPassword()));
+        user.setBalance(requestDTO.getInitialBalance() != null ? requestDTO.getInitialBalance() : 0.0);
 
-        // Definir roles
-        Set<UserRole> roles = new HashSet<>();
-        if(userRequest.getRole() != null) {
-            try {
-                roles.add(UserRole.valueOf(userRequest.getRole()));
-            } catch (IllegalArgumentException ex) {
-                throw new InvalidRoleException("Role inválida: " + userRequest.getRole());
-            }
-        } else {
-            roles.add(UserRole.CUSTOMER); // Default
+        // Processar roles
+        Set<UserRole> roles = requestDTO.getRoles().stream()
+                .map(role -> {
+                    try {
+                        return UserRole.valueOf(role.toUpperCase());
+                    } catch (IllegalArgumentException e) {
+                        throw new InvalidRoleException("Role inválida: " + role);
+                    }
+                })
+                .collect(Collectors.toSet());
+
+        if (roles.isEmpty()) {
+            roles.add(UserRole.CUSTOMER);
         }
 
-        newUser.setRoles(roles);
+        user.setRoles(roles);
 
-        User savedUser = userRepository.save(newUser);
+        User savedUser = userRepository.save(user);
         return mapToDTO(savedUser);
     }
 
-    public UserResponseDTO getUserProfile(String username) {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
+    @Transactional
+    public void updateBalance(Long userId, Double amount) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("Usuário não encontrado"));
+
+        if (user.getBalance() + amount < 0) {
+            throw new InsufficientBalanceException("Saldo insuficiente");
+        }
+
+        userRepository.addToBalance(userId, amount);
+    }
+
+    public UserResponseDTO getUserById(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("Usuário não encontrado"));
+
         return mapToDTO(user);
     }
 
@@ -73,18 +96,12 @@ public class UserService {
                 user.getUsername(),
                 user.getEmail(),
                 user.getBalance(),
-                user.getRoles()
+                user.getRoles().stream()
+                        .map(Enum::name)
+                        .collect(Collectors.toSet()),
+                user.getCreatedAt(),
+                user.getUpdatedAt(),
+                user.isEnabled()
         );
     }
-    public double addUserBalance(@NotNull User user, double amount){
-        user.setBalance(user.getBalance() + amount);
-        return user.getBalance();
-    }
-    public double subtractUserBalance(@NotNull User user, double amount){
-         user.setBalance(user.getBalance() - amount);
-         return user.getBalance();
-    }
-
-
-
 }
