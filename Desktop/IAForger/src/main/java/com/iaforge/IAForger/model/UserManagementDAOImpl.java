@@ -1,16 +1,50 @@
 package com.iaforge.IAForger.model;
 
+import java.util.Properties;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class UserManagementDAOImpl implements UserManagementDAO {
-    private final String URL = "jdbc:mysql://localhost:3306/aiforgerdb";
-    private final String DB_USER = "root"; // Renomeado para evitar conflito com a classe User
-    private final String DB_PASSWORD = "PvvF*737106";
+
+    private Properties loadDbProperties() throws IOException {
+        Properties props = new Properties();
+        String propertiesFilePath = "config/db.properties";
+
+        try (InputStream input = new FileInputStream(propertiesFilePath)) {
+            props.load(input);
+        } catch (IOException ex) {
+            System.err.println("Não foi possível carregar " + propertiesFilePath + ". Tentando via classpath...");
+            try (InputStream input = getClass().getClassLoader().getResourceAsStream(propertiesFilePath)) {
+                if (input == null) {
+                    System.err.println("Desculpe, não foi possível encontrar " + propertiesFilePath + " no classpath.");
+                    throw new IOException("Arquivo " + propertiesFilePath + " não encontrado.");
+                }
+                props.load(input);
+            }
+        }
+        return props;
+    }
 
     private Connection conectar() throws SQLException {
-        return DriverManager.getConnection(URL, DB_USER, DB_PASSWORD);
+        try {
+            Properties props = loadDbProperties();
+            String url = props.getProperty("db.url");
+            String user = props.getProperty("db.username");
+            String password = props.getProperty("db.password");
+
+            if (url == null || user == null || password == null) {
+                throw new SQLException("Credenciais do banco de dados não encontradas ou incompletas no arquivo db.properties.");
+            }
+            return DriverManager.getConnection(url, user, password);
+
+        } catch (IOException e) {
+            System.err.println("Erro ao carregar as configurações do banco de dados: " + e.getMessage());
+            throw new SQLException("Não foi possível carregar as configurações do banco: " + e.getMessage(), e);
+        }
     }
 
     @Override

@@ -56,7 +56,7 @@ class JanelaCadastro extends JFrame {
         UserDAO newUSer = new UserDAO();
 
         String name = nameField.getText();
-        String role = roleField.getText();
+//        String role = roleField.getText();
         String email = emailField.getText();
         String plainPassword = new String(passwordField.getPassword());
 
@@ -69,7 +69,7 @@ class JanelaCadastro extends JFrame {
             User user = new User();
             user.setUsername(name);
             user.setEmail(email);
-            user.setRole("CUSTOMER");
+            user.setRole("Customer");
 
             byte[] saltBytes = PasswordUtils.generateSalt();
             String saltString = Base64.getEncoder().encodeToString(saltBytes);
@@ -83,7 +83,7 @@ class JanelaCadastro extends JFrame {
 
             JOptionPane.showMessageDialog(this, "Usuário cadastrado com sucesso!");
             nameField.setText("");
-            roleField.setText("");
+//            roleField.setText("");
             emailField.setText("");
             passwordField.setText("");
 

@@ -10,5 +10,4 @@ public interface ProductManagementDAO {
     boolean updateProduct(ProductGeneral product);
     boolean deleteProduct(Long id);
     boolean updateProductCategory(Long id, String newCategory);
-
 }
