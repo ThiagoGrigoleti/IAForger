@@ -28,14 +28,15 @@ public class AdminUserManagementView extends JFrame {
     private JButton updateButton;
     private JButton deleteButton;
     private JButton clearButton;
-    private JButton resetPasswordButton; // Novo botão
+    private JButton resetPasswordButton;// Novo botão
+    private JButton productButton;
 
     public AdminUserManagementView() {
         userDAO = new UserManagementDAOImpl(); // Instancia o DAO
 
         setTitle("Gerenciamento de Usuários (Admin)");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Fecha apenas esta janela
-        setSize(800, 600);
+        setSize(1000, 600);
         setLocationRelativeTo(null);
 
         initComponents();
@@ -100,8 +101,9 @@ public class AdminUserManagementView extends JFrame {
         deleteButton = new JButton("Excluir Selecionado");
         clearButton = new JButton("Limpar Campos");
         resetPasswordButton = new JButton("Resetar Senha do Selecionado");
+        productButton = new JButton("Tabela de Produtos");
 
-
+        productButton.addActionListener(e -> productTable());
         addButton.addActionListener(e -> addUser());
         updateButton.addActionListener(e -> updateUser());
         deleteButton.addActionListener(e -> deleteUser());
@@ -113,6 +115,7 @@ public class AdminUserManagementView extends JFrame {
         buttonPanel.add(deleteButton);
         buttonPanel.add(resetPasswordButton);
         buttonPanel.add(clearButton);
+        buttonPanel.add(productButton);
 
         // ----- Layout Principal -----
         setLayout(new BorderLayout(10, 10));
@@ -248,6 +251,16 @@ public class AdminUserManagementView extends JFrame {
                 JOptionPane.showMessageDialog(this, "Falha ao excluir usuário.", "Erro no Banco", JOptionPane.ERROR_MESSAGE);
             }
         }
+    }
+
+    private void productTable() {
+
+        this.dispose();
+
+        SwingUtilities.invokeLater(() -> {
+            AdminProductManagementView adminProductView = new AdminProductManagementView();
+            adminProductView.setVisible(true);
+        });
     }
 
     private void resetPassword() {

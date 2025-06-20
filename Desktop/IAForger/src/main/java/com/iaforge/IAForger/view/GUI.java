@@ -163,10 +163,9 @@ public class GUI extends JFrame {
                         // Não é administrador, abrir uma janela de usuário comum
                         // TODO: Substituir pela sua janela de usuário padrão
                         SwingUtilities.invokeLater(() -> {
-                            // Exemplo: new StandardUserView(user).setVisible(true);
-                            JOptionPane.showMessageDialog(null, "Bem-vindo, " + user.getUsername() + "! (Área do usuário padrão)");
-                            // Para reabrir a tela de login/sign-up como placeholder:
-                            // new GUI().setVisible(true);
+                            StandartUserView userView = new StandartUserView();
+                            userView.setVisible(true);
+//                            JOptionPane.showMessageDialog(null, "Bem-vindo, " + user.getUsername() + "! (Área do usuário padrão)");
                         });
                     }
                 } else {

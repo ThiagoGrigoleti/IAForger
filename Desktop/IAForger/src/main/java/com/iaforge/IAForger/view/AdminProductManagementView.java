@@ -27,6 +27,7 @@ public class AdminProductManagementView extends JFrame {
     private JButton updateButton;
     private JButton deleteButton;
     private JButton clearButton;
+    private JButton userTableButton;
 
     public AdminProductManagementView() {
         productDAO = new ProductManagementDAOImpl();
@@ -115,16 +116,19 @@ public class AdminProductManagementView extends JFrame {
         updateButton = new JButton("Atualizar Selecionado");
         deleteButton = new JButton("Excluir Selecionado");
         clearButton = new JButton("Limpar Campos");
+        userTableButton = new JButton("Voltar");
 
         addButton.addActionListener(e -> addProduct());
         updateButton.addActionListener(e -> updateProduct());
         deleteButton.addActionListener(e -> deleteProduct());
         clearButton.addActionListener(e -> clearFields());
+        userTableButton.addActionListener((e -> esc()));
 
         buttonPanel.add(addButton);
         buttonPanel.add(updateButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(clearButton);
+        buttonPanel.add(userTableButton);
 
         // ----- Layout Principal -----
         setLayout(new BorderLayout(10, 10));
@@ -153,6 +157,15 @@ public class AdminProductManagementView extends JFrame {
                     product.getDescription()
             });
         }
+    }
+
+    private void esc() {
+        this.dispose();
+
+        SwingUtilities.invokeLater(() -> {
+            AdminUserManagementView adminView = new AdminUserManagementView();
+            adminView.setVisible(true);
+        });
     }
 
     private void addProduct() {
