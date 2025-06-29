@@ -10,7 +10,7 @@ public class NFE {
     public void emitir() {
         final String remetente = "codigodeferro@gmail.com"; // Seu endereço de e-mail
         final String senha = "ehrr fiay oeyg vvgj"; // A senha do seu e-mail ou senha de aplicativo
-        final String destinatario = "juliacouras@outlook.com";// E-mail do destinatário
+        final String destinatario = " ";// E-mail do destinatário
 
         // Configurações do servidor SMTP (Exemplo para Gmail)
         Properties props = new Properties();
@@ -40,10 +40,10 @@ public class NFE {
             message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(destinatario));
 
             // Define o assunto do e-mail
-            message.setSubject("Assunto do seu e-mail");
+            message.setSubject("Pagamento comfirmado com sucesso!");
 
             // Define o corpo do e-mail
-            message.setText("Este é o corpo do seu e-mail enviado via JavaMail.");
+            message.setText("Compra no valor de R$ 6000,00 aprovada em nossa loja! Agradecemos pela confiança, seu pedido será entregue em aproximadamente 10 dias.");
 
             // Envia o e-mail
             Transport.send(message);
