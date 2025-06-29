@@ -3,6 +3,7 @@ package com.iaforge.IAForger.view;
 import com.iaforge.IAForger.model.ProductGeneral;
 import com.iaforge.IAForger.model.ProductManagementDAO;
 import com.iaforge.IAForger.model.ProductManagementDAOImpl;
+import com.iaforge.IAForger.controller.NFE;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -211,6 +212,7 @@ public class StandartUserView extends JFrame {
     }
 
     private void buyProduct() {
+        NFE nfe = new NFE();
         int selectedRowInView = productTable.getSelectedRow();
         if (selectedRowInView != -1) {
             int selectedModelRow = productTable.convertRowIndexToModel(selectedRowInView);
@@ -218,9 +220,10 @@ public class StandartUserView extends JFrame {
             Long productId = (Long) tableModel.getValueAt(selectedModelRow, 0);
             JOptionPane.showMessageDialog(this,
                     "Você comprou: " + productName + " (ID: " + productId + ")!\n" +
-                            "Obrigado pela sua compra!",
+                            "O comprovante será enviado para seu email em instantes.",
                     "Compra Realizada",
                     JOptionPane.INFORMATION_MESSAGE);
+            nfe.emitir();
             // Aqui você adicionaria a lógica real de compra (diminuir estoque, registrar pedido, etc.)
             clearProductDetails();
             productTable.clearSelection();
