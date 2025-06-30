@@ -5,17 +5,15 @@ import com.iaforge.IAForger.model.*;
 import java.util.Base64;
 import javax.swing.*;
 import java.awt.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 class JanelaCadastro extends JFrame {
-    JTextField nameField, emailField;
+    JTextField nameField, roleField, emailField;
     JPasswordField passwordField;
 
     public JanelaCadastro() {
         super("Sign In Form");
 
-        JPanel formPanel = new JPanel(new GridLayout(0, 2, 10, 10));
+        JPanel formPanel = new JPanel(new GridLayout(0, 2, 10, 10)); // GridLayout mais flexível
         formPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         formPanel.add(new JLabel("Name:"));
@@ -41,7 +39,8 @@ class JanelaCadastro extends JFrame {
         add(buttonPanel, BorderLayout.SOUTH);
 
         closeBtn.addActionListener(e -> {
-            this.dispose();
+            this.dispose(); // Fecha janela de cadastro
+            //reabrir a janela GUI principal:
             new GUI().setVisible(true);
         });
 
@@ -50,25 +49,19 @@ class JanelaCadastro extends JFrame {
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         pack();
         setLocationRelativeTo(null);
+        // setVisible(true);
     }
 
     private void saveUserData() {
+        UserDAO newUSer = new UserDAO();
+
         String name = nameField.getText();
+//        String role = roleField.getText();
         String email = emailField.getText();
         String plainPassword = new String(passwordField.getPassword());
 
         if (name.trim().isEmpty() || email.trim().isEmpty() || plainPassword.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Todos os campos são obrigatórios.", "Erro de Validação", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        // Validação de e-mail para permitir apenas Gmail
-        String gmailRegex = "^[a-zA-Z0-9._%+-]+@gmail\\.com$";
-        Pattern pattern = Pattern.compile(gmailRegex);
-        Matcher matcher = pattern.matcher(email);
-
-        if (!matcher.matches()) {
-            JOptionPane.showMessageDialog(this, "Por favor, utilize um endereço de e-mail do Gmail.", "Erro de Validação", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -85,11 +78,12 @@ class JanelaCadastro extends JFrame {
             user.setSalt_password(saltString);
             user.setHash_password(hashedPassword);
 
-            UserManagementDAOImpl newUSerDAO = new UserManagementDAOImpl();
+            UserManagementDAOImpl newUSerDAO = new UserManagementDAOImpl(); // Use a implementação do DAO
             newUSerDAO.addUser(user);
 
             JOptionPane.showMessageDialog(this, "Usuário cadastrado com sucesso!");
             nameField.setText("");
+//            roleField.setText("");
             emailField.setText("");
             passwordField.setText("");
 
@@ -101,103 +95,95 @@ class JanelaCadastro extends JFrame {
             ex.printStackTrace();
         }
     }
+}
 
 
-    public static class GUI extends JFrame {
-        JPanel p = new JPanel(new BorderLayout());
-        JButton b1 = new JButton("YES");
-        JButton b2 = new JButton("NO");
-        JLabel txt = new JLabel("Já possui uma conta?");
+public class GUI extends JFrame {
+    JPanel p = new JPanel(new BorderLayout());
+    JButton b1 = new JButton("YES");
+    JButton b2 = new JButton("NO");
+    JLabel txt = new JLabel("Já possui uma conta?");
 
-        public GUI() {
-            super("Sign up / Login");
+    public GUI() {
+        super("Sign up / Login");
 
-            p.add(txt, BorderLayout.NORTH);
-            p.add(b2, BorderLayout.WEST);
-            p.add(b1, BorderLayout.EAST);
-            p.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-            add(p);
+        p.add(txt, BorderLayout.NORTH);
+        p.add(b2, BorderLayout.WEST);
+        p.add(b1, BorderLayout.EAST);
+        p.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        add(p);
 
-            b1.addActionListener(e -> login()); // YES -> Login
-            b2.addActionListener(e -> openSignInWindow()); // NO -> Sign In
+        b1.addActionListener(e -> login()); // YES -> Login
+        b2.addActionListener(e -> openSignInWindow()); // NO -> Sign In
 
-            pack();
-            setLocationRelativeTo(null);
-            setDefaultCloseOperation(EXIT_ON_CLOSE);
+        pack();
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+    }
+
+    private void login() {
+
+        String usernameInput = JOptionPane.showInputDialog(this, "Enter user:",
+                "LOGIN", JOptionPane.PLAIN_MESSAGE);
+        if (usernameInput == null || usernameInput.trim().isEmpty()) {
+            return; // Usuário cancelou ou não inseriu nada
         }
 
-        private void login() {
+        JPasswordField passwordField = new JPasswordField();
+        int option = JOptionPane.showConfirmDialog(this,
+                passwordField, "Enter password for " + usernameInput + ":",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
 
-            String usernameInput = JOptionPane.showInputDialog(this, "Enter user:",
-                    "LOGIN", JOptionPane.PLAIN_MESSAGE);
-            if (usernameInput == null || usernameInput.trim().isEmpty()) {
-                return; // Usuário cancelou ou não inseriu nada
-            }
+        if (option == JOptionPane.OK_OPTION) {
+            String plainPasswordInput = new String(passwordField.getPassword());
 
-            JPasswordField passwordField = new JPasswordField();
-            int option = JOptionPane.showConfirmDialog(this,
-                    passwordField, "Enter password for " + usernameInput + ":",
-                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+            UserManagementDAO userDAO = new UserManagementDAOImpl();
+            User user = userDAO.getUserByUsername(usernameInput);
 
-            if (option == JOptionPane.OK_OPTION) {
-                String plainPasswordInput = new String(passwordField.getPassword());
+            if (user != null) {
 
-                UserManagementDAO userDAO = new UserManagementDAOImpl();
-                User user = userDAO.getUserByUsername(usernameInput);
+                boolean passwordMatch = PasswordVerification.verifyPassword(
+                        plainPasswordInput,
+                        user.getHash_password(),
+                        user.getSalt_password()
+                );
 
-                if (user != null) {
+                if (passwordMatch) {
+                    this.dispose(); // Fecha a janela de login
 
-                    boolean passwordMatch = PasswordVerification.verifyPassword(
-                            plainPasswordInput,
-                            user.getHash_password(),
-                            user.getSalt_password()
-                    );
-
-                    if (passwordMatch) {
-                        //verifica o 'role'
-                        // JOptionPane.showMessageDialog(this, "Login bem-sucedido!");
-                        this.dispose(); // Fecha a janela de login
-
-                        if ("admin".equalsIgnoreCase(user.getRole())) {
-                            //administrador
-                            SwingUtilities.invokeLater(() -> {
-                                AdminUserManagementView adminView = new AdminUserManagementView();
-                                adminView.setVisible(true);
-                            });
-                        } else {
-                            // Não é administrador, abrir uma janela de usuário comum
-                            // TODO: Substituir pela sua janela de usuário padrão
-                            SwingUtilities.invokeLater(() -> {
-                                StandartUserView userView = new StandartUserView();
-                                userView.setVisible(true);
-//                            JOptionPane.showMessageDialog(null, "Bem-vindo, " + user.getUsername() + "! (Área do usuário padrão)");
-                            });
-                        }
+                    if ("admin".equalsIgnoreCase(user.getRole())) {
+                        SwingUtilities.invokeLater(() -> {
+                            AdminUserManagementView adminView = new AdminUserManagementView();
+                            adminView.setVisible(true);
+                        });
                     } else {
-                        // Senha incorreta
-                        JOptionPane.showMessageDialog(this, "Nome de usuário ou senha incorretos.", "Falha no Login", JOptionPane.ERROR_MESSAGE);
+                        // Passa o objeto 'user' completo para a StandartUserView
+                        SwingUtilities.invokeLater(() -> {
+                            StandartUserView userView = new StandartUserView(user); // <--- AQUI!
+                            userView.setVisible(true);
+                        });
                     }
                 } else {
-                    // User não encontrado
                     JOptionPane.showMessageDialog(this, "Nome de usuário ou senha incorretos.", "Falha no Login", JOptionPane.ERROR_MESSAGE);
                 }
+            } else {
+                JOptionPane.showMessageDialog(this, "Nome de usuário ou senha incorretos.", "Falha no Login", JOptionPane.ERROR_MESSAGE);
             }
         }
+    }
 
-        private void openSignInWindow() {
-            JanelaCadastro signInFrame = new JanelaCadastro();
-            signInFrame.setVisible(true);
+    private void openSignInWindow() {
+        JanelaCadastro signInFrame = new JanelaCadastro();
+        signInFrame.setVisible(true);
 
-            this.dispose();
-        }
+        this.dispose();
+    }
 
-        public static void main(String[] args) {
-            // rodar a GUI na Event Dispatch Thread (EDT)
-            SwingUtilities.invokeLater(new Runnable() {
-                public void run() {
-                    new GUI().setVisible(true);
-                }
-            });
-        }
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(new Runnable() {
+            public void run() {
+                new GUI().setVisible(true);
+            }
+        });
     }
 }
