@@ -95,18 +95,25 @@ class JanelaCadastro extends JFrame {
 
 
 public class GUI extends JFrame {
-    JPanel p = new JPanel(new BorderLayout());
-    JButton b1 = new JButton("YES");
-    JButton b2 = new JButton("NO");
-    JLabel txt = new JLabel("Já possui uma conta?");
+    JPanel p = new JPanel(new GridLayout(3, 2, 10, 10));
+    JButton b1 = new JButton("Login");
+    JButton b2 = new JButton("Cadastrar");
+    JLabel txt = new JLabel("Senha:");
+    JLabel txt2 = new JLabel("Nome de usuário:");
+    JTextField usename = new JTextField();
+    JPasswordField pssField = new JPasswordField();
 
     public GUI() {
         super("Sign up / Login");
 
-        p.add(txt, BorderLayout.NORTH);
-        p.add(b2, BorderLayout.WEST);
-        p.add(b1, BorderLayout.EAST);
-        p.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        p.add(txt2);
+        p.add(usename);
+        p.add(txt);
+        p.add(pssField);
+        p.add(b2);
+        p.add(b1);
+
+        p.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         add(p);
 
         b1.addActionListener(e -> login());
@@ -118,52 +125,43 @@ public class GUI extends JFrame {
     }
 
     private void login() {
+        String usernameInput = usename.getText().trim();
+        String plainPasswordInput = new String(pssField.getPassword());
 
-        String usernameInput = JOptionPane.showInputDialog(this, "Enter user:",
-                "LOGIN", JOptionPane.PLAIN_MESSAGE);
-        if (usernameInput == null || usernameInput.trim().isEmpty()) {
-            return; // Usuário cancelou ou não inseriu nada
+        if (usernameInput.isEmpty() || plainPasswordInput.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nome de usuário e senha são obrigatórios.", "Erro de Validação", JOptionPane.ERROR_MESSAGE);
+            return;
         }
 
-        JPasswordField passwordField = new JPasswordField();
-        int option = JOptionPane.showConfirmDialog(this,
-                passwordField, "Enter password for " + usernameInput + ":",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        UserManagementDAO userDAO = new UserManagementDAOImpl();
+        User user = userDAO.getUserByUsername(usernameInput);
 
-        if (option == JOptionPane.OK_OPTION) {
-            String plainPasswordInput = new String(passwordField.getPassword());
+        if (user != null) {
+            boolean passwordMatch = PasswordVerification.verifyPassword(
+                    plainPasswordInput,
+                    user.getHash_password(),
+                    user.getSalt_password()
+            );
 
-            UserManagementDAO userDAO = new UserManagementDAOImpl();
-            User user = userDAO.getUserByUsername(usernameInput);
+            if (passwordMatch) {
+                this.dispose();
 
-            if (user != null) {
-
-                boolean passwordMatch = PasswordVerification.verifyPassword(
-                        plainPasswordInput,
-                        user.getHash_password(),
-                        user.getSalt_password()
-                );
-
-                if (passwordMatch) {
-                    this.dispose();
-
-                    if ("admin".equalsIgnoreCase(user.getRole())) {
-                        SwingUtilities.invokeLater(() -> {
-                            AdminUserManagementView adminView = new AdminUserManagementView();
-                            adminView.setVisible(true);
-                        });
-                    } else {
-                        SwingUtilities.invokeLater(() -> {
-                            StandartUserView userView = new StandartUserView(user);
-                            userView.setVisible(true);
-                        });
-                    }
+                if ("admin".equalsIgnoreCase(user.getRole())) {
+                    SwingUtilities.invokeLater(() -> {
+                        AdminUserManagementView adminView = new AdminUserManagementView();
+                        adminView.setVisible(true);
+                    });
                 } else {
-                    JOptionPane.showMessageDialog(this, "Nome de usuário ou senha incorretos.", "Falha no Login", JOptionPane.ERROR_MESSAGE);
+                    SwingUtilities.invokeLater(() -> {
+                        StandartUserView userView = new StandartUserView(user);
+                        userView.setVisible(true);
+                    });
                 }
             } else {
                 JOptionPane.showMessageDialog(this, "Nome de usuário ou senha incorretos.", "Falha no Login", JOptionPane.ERROR_MESSAGE);
             }
+        } else {
+            JOptionPane.showMessageDialog(this, "Usuário não encontrado.", "Falha no Login", JOptionPane.ERROR_MESSAGE);
         }
     }
 
