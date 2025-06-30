@@ -1,28 +1,42 @@
 package com.iaforge.IAForger.controller;
 
-import java.util.Properties;
+import com.iaforge.IAForger.model.Order;
+import com.iaforge.IAForger.model.OrderItem;
+import com.iaforge.IAForger.model.OrderItemDAO;
+import com.iaforge.IAForger.model.OrderItemDAOImpl;
+
 import jakarta.mail.*;
 import jakarta.mail.internet.*;
-
+import java.util.List;
+import java.util.Properties;
+import java.math.BigDecimal;
 
 public class NFE {
 
-    public void emitir() {
-        final String remetente = "codigodeferro@gmail.com"; // Seu endereço de e-mail
-        final String senha = "ehrr fiay oeyg vvgj"; // A senha do seu e-mail ou senha de aplicativo
-        final String destinatario = "loubinlxrd@gmail.com";// E-mail do destinatário
+    private OrderItemDAO orderItemDAO;
 
-        // Configurações do servidor SMTP (Exemplo para Gmail)
+    public NFE() {
+        this.orderItemDAO = new OrderItemDAOImpl();
+    }
+
+    public void emitir(Order order) {
+        if (order == null || order.getUser() == null || order.getUser().getEmail() == null) {
+            System.err.println("Erro: Objeto Order ou informações do usuário incompletas para emissão da NFE.");
+            return;
+        }
+
+        final String remetente = "codigodeferro@gmail.com";
+        final String senha = "ehrr fiay oeyg vvgj";
+        final String destinatario = order.getUser().getEmail();
+
         Properties props = new Properties();
-        props.put("mail.smtp.host", "smtp.gmail.com"); // Host do servidor SMTP
-        props.put("mail.smtp.port", "587"); // Porta SMTP (587 para TLS, 465 para SSL)
-        props.put("mail.smtp.auth", "true"); // Requer autenticação
+        props.put("mail.smtp.host", "smtp.gmail.com");
+        props.put("mail.smtp.port", "587");
+        props.put("mail.smtp.auth", "true");
         props.put("mail.smtp.starttls.enable", "true");
 
-//      Rastreio do processo de envio, para verificar algum erro ->
-      props.put("mail.debug", "true");
+//        props.put("mail.debug", "true"); // Rastreio do processo de envio, para verificar algum erro
 
-        // Cria uma sessão com autenticação
         Session session = Session.getInstance(props, new Authenticator() {
             protected PasswordAuthentication getPasswordAuthentication() {
                 return new PasswordAuthentication(remetente, senha);
@@ -30,76 +44,46 @@ public class NFE {
         });
 
         try {
-            // Cria um objeto MimeMessage
-            Message message = new MimeMessage(session);
+            Message message = new MimeMessage(session); //
 
-            // Define o remetente
-            message.setFrom(new InternetAddress(remetente));
+            message.setFrom(new InternetAddress(remetente)); //
 
-            // Define o destinatário(s)
-            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(destinatario));
+            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(destinatario)); //
 
-            // Define o assunto do e-mail
-            message.setSubject("Pagamento comfirmado com sucesso!");
+            message.setSubject("Confirmação de Pedido #" + order.getId() + " - IAForger"); // Assunto dinâmico
 
-            // Define o corpo do e-mail
-            message.setText(" ");
+            StringBuilder emailContent = new StringBuilder();
+            emailContent.append("Prezado(a) ").append(order.getUser().getUsername()).append(",\n\n");
+            emailContent.append("Seu pedido #").append(order.getId()).append(" foi confirmado com sucesso!\n");
+            emailContent.append("Data do Pedido: ").append(order.getOrderDate()).append("\n\n");
+            emailContent.append("Detalhes do Pedido:\n");
+            emailContent.append("---------------------------------------------------\n");
 
-            // Envia o e-mail
+            List<OrderItem> items = orderItemDAO.getOrderItemsByOrderId(order.getId());
+            BigDecimal totalCalculated = BigDecimal.ZERO;
+
+            for (OrderItem item : items) {
+                emailContent.append(String.format("  - %s (Qtd: %d) | Preço Unit.: R$ %.2f | Total Item: R$ %.2f\n",
+                        item.getProduct().getName(),
+                        item.getQuantity(),
+                        item.getUnitPriceAtSale(),
+                        item.getTotalItemPrice()));
+                totalCalculated = totalCalculated.add(item.getTotalItemPrice());
+            }
+            emailContent.append("---------------------------------------------------\n");
+            emailContent.append(String.format("Total Geral do Pedido: R$ %.2f\n\n", totalCalculated));
+            emailContent.append("Agradecemos a sua compra!\n");
+            emailContent.append("Equipe IAForger\n");
+
+            message.setText(emailContent.toString());
+
             Transport.send(message);
 
-            System.out.println("E-mail enviado com sucesso!");
+            System.out.println("E-mail de confirmação de pedido enviado com sucesso para: " + destinatario);
 
         } catch (MessagingException e) {
             e.printStackTrace();
-            System.out.println("Erro ao enviar o e-mail: " + e.getMessage());
+            System.out.println("Erro ao enviar o e-mail de confirmação: " + e.getMessage()); //
         }
     }
 }
-//      public static void main(String[] args) {
-//
-//        final String remetente = "codigodeferro@gmail.com"; // Seu endereço de e-mail
-//        final String senha = "ehrr fiay oeyg vvgj"; // A senha do seu e-mail ou senha de aplicativo
-//        final String destinatario = "qualquer email...";// E-mail do destinatário
-//
-//        // Configurações do servidor SMTP (Exemplo para Gmail)
-//        Properties props = new Properties();
-//        props.put("mail.smtp.host", "smtp.gmail.com"); // Host do servidor SMTP
-//        props.put("mail.smtp.port", "587"); // Porta SMTP (587 para TLS, 465 para SSL)
-//        props.put("mail.smtp.auth", "true"); // Requer autenticação
-//        props.put("mail.smtp.starttls.enable", "true");
-//        props.put("mail.debug", "true");// Habilita TLS
-//
-//        // Cria uma sessão com autenticação
-//        Session session = Session.getInstance(props, new Authenticator() {
-//            protected PasswordAuthentication getPasswordAuthentication() {
-//                return new PasswordAuthentication(remetente, senha);
-//            }
-//        });
-//
-//        try {
-//            // Cria um objeto MimeMessage
-//            Message message = new MimeMessage(session);
-//
-//            // Define o remetente
-//            message.setFrom(new InternetAddress(remetente));
-//
-//            // Define o destinatário(s)
-//            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(destinatario));
-//
-//            // Define o assunto do e-mail
-//            message.setSubject("Assunto do seu e-mail");
-//
-//            // Define o corpo do e-mail
-//            message.setText("Este é o corpo do seu e-mail enviado via JavaMail.");
-//
-//            // Envia o e-mail
-//            Transport.send(message);
-//
-//            System.out.println("E-mail enviado com sucesso!");
-//
-//        } catch (MessagingException e) {
-//            e.printStackTrace();
-//            System.out.println("Erro ao enviar o e-mail: " + e.getMessage());
-//        }
-//    }

@@ -13,7 +13,7 @@ class JanelaCadastro extends JFrame {
     public JanelaCadastro() {
         super("Sign In Form");
 
-        JPanel formPanel = new JPanel(new GridLayout(0, 2, 10, 10)); // GridLayout mais flexível
+        JPanel formPanel = new JPanel(new GridLayout(0, 2, 10, 10));
         formPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         formPanel.add(new JLabel("Name:"));
@@ -39,8 +39,7 @@ class JanelaCadastro extends JFrame {
         add(buttonPanel, BorderLayout.SOUTH);
 
         closeBtn.addActionListener(e -> {
-            this.dispose(); // Fecha janela de cadastro
-            //reabrir a janela GUI principal:
+            this.dispose();
             new GUI().setVisible(true);
         });
 
@@ -49,14 +48,12 @@ class JanelaCadastro extends JFrame {
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         pack();
         setLocationRelativeTo(null);
-        // setVisible(true);
     }
 
     private void saveUserData() {
         UserDAO newUSer = new UserDAO();
 
         String name = nameField.getText();
-//        String role = roleField.getText();
         String email = emailField.getText();
         String plainPassword = new String(passwordField.getPassword());
 
@@ -78,12 +75,11 @@ class JanelaCadastro extends JFrame {
             user.setSalt_password(saltString);
             user.setHash_password(hashedPassword);
 
-            UserManagementDAOImpl newUSerDAO = new UserManagementDAOImpl(); // Use a implementação do DAO
+            UserManagementDAOImpl newUSerDAO = new UserManagementDAOImpl();
             newUSerDAO.addUser(user);
 
             JOptionPane.showMessageDialog(this, "Usuário cadastrado com sucesso!");
             nameField.setText("");
-//            roleField.setText("");
             emailField.setText("");
             passwordField.setText("");
 
@@ -113,8 +109,8 @@ public class GUI extends JFrame {
         p.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         add(p);
 
-        b1.addActionListener(e -> login()); // YES -> Login
-        b2.addActionListener(e -> openSignInWindow()); // NO -> Sign In
+        b1.addActionListener(e -> login());
+        b2.addActionListener(e -> openSignInWindow());
 
         pack();
         setLocationRelativeTo(null);
@@ -149,7 +145,7 @@ public class GUI extends JFrame {
                 );
 
                 if (passwordMatch) {
-                    this.dispose(); // Fecha a janela de login
+                    this.dispose();
 
                     if ("admin".equalsIgnoreCase(user.getRole())) {
                         SwingUtilities.invokeLater(() -> {
@@ -157,9 +153,8 @@ public class GUI extends JFrame {
                             adminView.setVisible(true);
                         });
                     } else {
-                        // Passa o objeto 'user' completo para a StandartUserView
                         SwingUtilities.invokeLater(() -> {
-                            StandartUserView userView = new StandartUserView(user); // <--- AQUI!
+                            StandartUserView userView = new StandartUserView(user);
                             userView.setVisible(true);
                         });
                     }
