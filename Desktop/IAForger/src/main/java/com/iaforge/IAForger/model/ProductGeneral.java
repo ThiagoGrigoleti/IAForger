@@ -16,7 +16,6 @@ public class ProductGeneral {
     private String description;
     private String category;
 
-    //Getters e Setters
     public void setId(Long id) {this.id = id;}
     public Long getId() {return id;}
     public Long getPrice() {return price;}

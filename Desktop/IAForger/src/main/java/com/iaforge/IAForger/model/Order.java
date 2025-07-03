@@ -12,22 +12,19 @@ public class Order {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne // Muitas ordens para um usuário
-    @JoinColumn(name = "user_id", nullable = false) // user_id será a chave estrangeira na tabela orders
-    private User user; // Objeto User completo
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     private LocalDateTime orderDate;
 
-    // Usar BigDecimal para precisão em valores monetários
     private BigDecimal totalAmount;
 
-    // Construtor padrão (necessário para JPA)
     public Order() {
         this.orderDate = LocalDateTime.now();
         this.totalAmount = BigDecimal.ZERO;
     }
 
-    // Construtor para facilitar a criação
     public Order(User user, BigDecimal totalAmount, String status) {
         this.user = user;
         this.orderDate = LocalDateTime.now();

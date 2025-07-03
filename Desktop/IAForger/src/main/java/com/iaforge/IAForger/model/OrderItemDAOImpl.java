@@ -13,7 +13,7 @@ public class OrderItemDAOImpl implements OrderItemDAO {
 
     private Properties loadDbProperties() throws IOException {
         Properties props = new Properties();
-        String propertiesFilePath = "config/db.properties"; // Caminho para db.properties
+        String propertiesFilePath = "config/db.properties";
 
         try (InputStream input = new FileInputStream(propertiesFilePath)) {
             props.load(input);
@@ -85,17 +85,14 @@ public class OrderItemDAOImpl implements OrderItemDAO {
                     item.setUnitPriceAtSale(rs.getBigDecimal("unit_price_at_sale"));
                     item.setTotalItemPrice(rs.getBigDecimal("total_item_price"));
 
-                    // Criar e setar o objeto ProductGeneral
                     ProductGeneral product = new ProductGeneral();
                     product.setId(rs.getLong("product_id"));
                     product.setName(rs.getString("product_name"));
-                    product.setPrice(rs.getLong("product_price")); // Cuidado aqui, seu ProductGeneral usa Long para price, mas o DB Decimal
+                    product.setPrice(rs.getLong("product_price"));
                     product.setDescription(rs.getString("product_description"));
                     product.setCategory(rs.getString("product_category"));
                     item.setProduct(product);
 
-                    // O Order completo (com User) não é carregado aqui para evitar loop infinito.
-                    // Se precisar do Order completo, use OrderDAO.getOrderById(item.getOrder().getId())
                     Order orderStub = new Order();
                     orderStub.setId(rs.getLong("order_id"));
                     item.setOrder(orderStub);
@@ -130,14 +127,14 @@ public class OrderItemDAOImpl implements OrderItemDAO {
                     ProductGeneral product = new ProductGeneral();
                     product.setId(rs.getLong("product_id"));
                     product.setName(rs.getString("product_name"));
-                    product.setPrice(rs.getLong("product_price")); // Cuidado aqui, seu ProductGeneral usa Long para price
+                    product.setPrice(rs.getLong("product_price"));
                     product.setDescription(rs.getString("product_description"));
                     product.setCategory(rs.getString("product_category"));
                     item.setProduct(product);
 
                     Order orderStub = new Order();
                     orderStub.setId(rs.getLong("order_id"));
-                    item.setOrder(orderStub); // Apenas um stub para evitar recursão infinita em DAOs bidirecionais
+                    item.setOrder(orderStub);
 
                     items.add(item);
                 }

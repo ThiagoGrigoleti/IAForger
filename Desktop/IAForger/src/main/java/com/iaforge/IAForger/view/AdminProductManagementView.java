@@ -19,8 +19,8 @@ public class AdminProductManagementView extends JFrame {
 
     private JTextField idField;
     private JTextField nameField;
-    private JTextField priceField; // Usaremos JTextField, mas faremos parsing para Long
-    private JTextArea descriptionArea; // Melhor para descrições mais longas
+    private JTextField priceField;
+    private JTextArea descriptionArea;
     private JTextField categoryField;
 
     private JButton addButton;
@@ -42,7 +42,6 @@ public class AdminProductManagementView extends JFrame {
     }
 
     private void initComponents() {
-        // ----- Tabela -----
         String[] columnNames = {"ID", "Nome", "Preço", "Categoria", "Descrição"};
         tableModel = new DefaultTableModel(columnNames, 0) {
             @Override
@@ -52,7 +51,7 @@ public class AdminProductManagementView extends JFrame {
         };
         productTable = new JTable(tableModel);
         productTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        productTable.getColumnModel().getColumn(4).setPreferredWidth(250); // Mais espaço para descrição
+        productTable.getColumnModel().getColumn(4).setPreferredWidth(250);
 
         productTable.addMouseListener(new MouseAdapter() {
             public void mouseClicked(MouseEvent e) {
@@ -66,18 +65,17 @@ public class AdminProductManagementView extends JFrame {
         });
         JScrollPane tableScrollPane = new JScrollPane(productTable);
 
-        // ----- Painel de Formulário -----
         JPanel formPanel = new JPanel(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
         gbc.anchor = GridBagConstraints.WEST;
-        gbc.fill = GridBagConstraints.HORIZONTAL; // Faz os campos preencherem o espaço horizontal
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
         idField = new JTextField(5);
         idField.setEditable(false);
         nameField = new JTextField(20);
         priceField = new JTextField(10);
-        descriptionArea = new JTextArea(3, 20); // 3 linhas de altura
+        descriptionArea = new JTextArea(3, 20);
         descriptionArea.setLineWrap(true);
         descriptionArea.setWrapStyleWord(true);
         JScrollPane descriptionScrollPane = new JScrollPane(descriptionArea);
@@ -86,7 +84,7 @@ public class AdminProductManagementView extends JFrame {
         // Linha 0: ID
         gbc.gridx = 0; gbc.gridy = 0; formPanel.add(new JLabel("ID:"), gbc);
         gbc.gridx = 1; gbc.gridy = 0; gbc.weightx = 1.0; formPanel.add(idField, gbc);
-        gbc.weightx = 0; // Resetar weightx
+        gbc.weightx = 0;
 
         // Linha 1: Nome
         gbc.gridx = 0; gbc.gridy = 1; formPanel.add(new JLabel("Nome:"), gbc);
@@ -104,13 +102,12 @@ public class AdminProductManagementView extends JFrame {
         gbc.weightx = 0;
 
         // Linha 4: Descrição
-        gbc.gridx = 0; gbc.gridy = 4; gbc.anchor = GridBagConstraints.NORTHWEST; formPanel.add(new JLabel("Descrição:"), gbc); // Alinhar label no topo
-        gbc.gridx = 1; gbc.gridy = 4; gbc.weightx = 1.0; gbc.weighty = 1.0; gbc.fill = GridBagConstraints.BOTH; // Preencher ambos
+        gbc.gridx = 0; gbc.gridy = 4; gbc.anchor = GridBagConstraints.NORTHWEST; formPanel.add(new JLabel("Descrição:"), gbc);
+        gbc.gridx = 1; gbc.gridy = 4; gbc.weightx = 1.0; gbc.weighty = 1.0; gbc.fill = GridBagConstraints.BOTH;
         formPanel.add(descriptionScrollPane, gbc);
-        gbc.weightx = 0; gbc.weighty = 0; gbc.fill = GridBagConstraints.HORIZONTAL; // Resetar fill e weighty
-        gbc.anchor = GridBagConstraints.WEST; // Resetar anchor
+        gbc.weightx = 0; gbc.weighty = 0; gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.WEST;
 
-        // ----- Painel de Botões -----
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
         addButton = new JButton("Adicionar Produto");
         updateButton = new JButton("Atualizar Selecionado");
@@ -130,7 +127,6 @@ public class AdminProductManagementView extends JFrame {
         buttonPanel.add(clearButton);
         buttonPanel.add(userTableButton);
 
-        // ----- Layout Principal -----
         setLayout(new BorderLayout(10, 10));
         add(formPanel, BorderLayout.NORTH);
         add(tableScrollPane, BorderLayout.CENTER);

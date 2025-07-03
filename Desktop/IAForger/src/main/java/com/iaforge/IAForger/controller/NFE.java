@@ -44,13 +44,13 @@ public class NFE {
         });
 
         try {
-            Message message = new MimeMessage(session); //
+            Message message = new MimeMessage(session);
 
-            message.setFrom(new InternetAddress(remetente)); //
+            message.setFrom(new InternetAddress(remetente));
 
-            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(destinatario)); //
+            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(destinatario));
 
-            message.setSubject("Confirmação de Pedido #" + order.getId() + " - IAForger"); // Assunto dinâmico
+            message.setSubject("Confirmação de Pedido #" + order.getId() + " - IAForger");
 
             StringBuilder emailContent = new StringBuilder();
             emailContent.append("Prezado(a) ").append(order.getUser().getUsername()).append(",\n\n");
@@ -83,7 +83,7 @@ public class NFE {
 
         } catch (MessagingException e) {
             e.printStackTrace();
-            System.out.println("Erro ao enviar o e-mail de confirmação: " + e.getMessage()); //
+            System.out.println("Erro ao enviar o e-mail de confirmação: " + e.getMessage());
         }
     }
 }

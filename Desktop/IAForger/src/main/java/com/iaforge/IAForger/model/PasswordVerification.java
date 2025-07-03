@@ -43,7 +43,6 @@ public class PasswordVerification {
                         System.out.println("Usuário encontrado, mas hash ou salt estão nulos no banco para: " + username);
                     }
                 } else {
-                    // Nenhum usuário encontrado com esse username
                     System.out.println("Nenhum usuário encontrado com o username: " + username);
                 }
             }
@@ -58,23 +57,21 @@ public class PasswordVerification {
             System.out.println("Parâmetros inválidos para verificação de senha.");
             return false;
         }
-        if (PasswordUtils.class == null) { // Apenas uma verificação simples se PasswordUtils está acessível
+        if (PasswordUtils.class == null) {
             System.err.println("Classe PasswordUtils não encontrada ou não carregada.");
             return false;
         }
 
         try {
             byte[] saltBytes = Base64.getDecoder().decode(storedSaltBase64);
-            String hashedSubmittedPassword = PasswordUtils.hashPassword(plainPassword, saltBytes); // Usa a classe PasswordUtils
+            String hashedSubmittedPassword = PasswordUtils.hashPassword(plainPassword, saltBytes);
             return hashedSubmittedPassword.equals(storedHash);
         } catch (IllegalArgumentException e) {
-            // Isso pode acontecer se storedSaltBase64 não for um Base64 válido
             System.err.println("Erro ao decodificar o salt: " + e.getMessage());
             return false;
         } catch (Exception e) {
-            // Qualquer outra exceção durante o hashing ou comparação
             System.err.println("Erro durante a verificação da senha: " + e.getMessage());
-            e.printStackTrace(); // Ajuda a depurar
+            e.printStackTrace();
             return false;
         }
     }

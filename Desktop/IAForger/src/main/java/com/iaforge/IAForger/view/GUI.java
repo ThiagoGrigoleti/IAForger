@@ -129,7 +129,8 @@ public class GUI extends JFrame {
         String plainPasswordInput = new String(pssField.getPassword());
 
         if (usernameInput.isEmpty() || plainPasswordInput.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nome de usuário e senha são obrigatórios.", "Erro de Validação", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Nome de usuário e senha são obrigatórios.",
+                    "Erro de Validação", JOptionPane.ERROR_MESSAGE);
             return;
         }
 

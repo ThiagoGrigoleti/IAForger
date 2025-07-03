@@ -13,7 +13,7 @@ public class OrderDAOImpl implements OrderDAO {
 
     private Properties loadDbProperties() throws IOException {
         Properties props = new Properties();
-        String propertiesFilePath = "config/db.properties"; // Caminho para db.properties
+        String propertiesFilePath = "config/db.properties";
 
         try (InputStream input = new FileInputStream(propertiesFilePath)) {
             props.load(input);
@@ -64,7 +64,7 @@ public class OrderDAOImpl implements OrderDAO {
                 try (ResultSet rs = stmt.getGeneratedKeys()) {
                     if (rs.next()) {
                         generatedId = rs.getLong(1);
-                        order.setId(generatedId); // Define o ID gerado no objeto Order
+                        order.setId(generatedId);
                     }
                 }
             }
@@ -78,7 +78,7 @@ public class OrderDAOImpl implements OrderDAO {
     @Override
     public Order getOrderById(Long id) {
         String sql = "SELECT o.id, o.user_id, o.order_date, o.total_amount," +
-                "u.username, u.email, u.role, u.hash_password, u.salt_password " + // Inclui campos do usuário
+                "u.username, u.email, u.role, u.hash_password, u.salt_password " +
                 "FROM orders o JOIN user u ON o.user_id = u.id WHERE o.id = ?";
         try (Connection conn = conectar();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -90,7 +90,6 @@ public class OrderDAOImpl implements OrderDAO {
                     order.setOrderDate(rs.getTimestamp("order_date").toLocalDateTime());
                     order.setTotalAmount(rs.getBigDecimal("total_amount"));
 
-                    // Popular o objeto User associado
                     User user = new User();
                     user.setId(rs.getLong("user_id"));
                     user.setUsername(rs.getString("username"));
@@ -125,7 +124,6 @@ public class OrderDAOImpl implements OrderDAO {
                     order.setOrderDate(rs.getTimestamp("order_date").toLocalDateTime());
                     order.setTotalAmount(rs.getBigDecimal("total_amount"));
 
-                    // Popular o objeto User associado
                     User user = new User();
                     user.setId(rs.getLong("user_id"));
                     user.setUsername(rs.getString("username"));

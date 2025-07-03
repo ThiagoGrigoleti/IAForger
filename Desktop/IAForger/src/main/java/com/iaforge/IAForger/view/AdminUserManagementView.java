@@ -28,14 +28,14 @@ public class AdminUserManagementView extends JFrame {
     private JButton updateButton;
     private JButton deleteButton;
     private JButton clearButton;
-    private JButton resetPasswordButton;// Novo botão
+    private JButton resetPasswordButton;
     private JButton productButton;
 
     public AdminUserManagementView() {
-        userDAO = new UserManagementDAOImpl(); // Instancia o DAO
+        userDAO = new UserManagementDAOImpl();
 
         setTitle("Gerenciamento de Usuários (Admin)");
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Fecha apenas esta janela
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setSize(1000, 600);
         setLocationRelativeTo(null);
 
@@ -44,7 +44,6 @@ public class AdminUserManagementView extends JFrame {
     }
 
     private void initComponents() {
-        // ----- Tabela ----- //
         String[] columnNames = {"ID", "Username", "Email", "Role"};
         tableModel = new DefaultTableModel(columnNames, 0) {
             @Override
@@ -53,9 +52,8 @@ public class AdminUserManagementView extends JFrame {
             }
         };
         userTable = new JTable(tableModel);
-        userTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION); //seleciona apenas uma linha
+        userTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-        // Listener para preencher campos ao clicar em uma linha da tabela
         userTable.addMouseListener(new MouseAdapter() {
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 1) {
@@ -69,7 +67,6 @@ public class AdminUserManagementView extends JFrame {
 
         JScrollPane tableScrollPane = new JScrollPane(userTable);
 
-        // ----- Painel de Formulário -----
         JPanel formPanel = new JPanel(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
@@ -79,7 +76,7 @@ public class AdminUserManagementView extends JFrame {
         idField.setEditable(false);
         usernameField = new JTextField(15);
         emailField = new JTextField(15);
-        String[] roles = {"Customer", "admin"}; // Adicione os roles que você usa
+        String[] roles = {"Customer", "admin"};
         roleComboBox = new JComboBox<>(roles);
 
         gbc.gridx = 0; gbc.gridy = 0; formPanel.add(new JLabel("ID:"), gbc);
@@ -94,7 +91,6 @@ public class AdminUserManagementView extends JFrame {
         gbc.gridx = 0; gbc.gridy = 3; formPanel.add(new JLabel("Role:"), gbc);
         gbc.gridx = 1; gbc.gridy = 3; formPanel.add(roleComboBox, gbc);
 
-        // ----- Painel de Botões -----
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
         addButton = new JButton("Adicionar Usuário");
         updateButton = new JButton("Atualizar Selecionado");
@@ -117,7 +113,6 @@ public class AdminUserManagementView extends JFrame {
         buttonPanel.add(clearButton);
         buttonPanel.add(productButton);
 
-        // ----- Layout Principal -----
         setLayout(new BorderLayout(10, 10));
         add(tableScrollPane, BorderLayout.CENTER);
         add(formPanel, BorderLayout.NORTH);
@@ -126,9 +121,7 @@ public class AdminUserManagementView extends JFrame {
 
     private void populateFieldsFromSelectedRow(int selectedRow) {
         Long id = (Long) tableModel.getValueAt(selectedRow, 0);
-        // Buscar o usuário completo do DAO para ter todos os dados,
-        // embora a tabela já tenha a maioria do que precisamos para os campos.
-         User user = userDAO.getUserById(id); // Opcional, se precisar de mais dados que não estão na tabela
+         User user = userDAO.getUserById(id);
 
         idField.setText(String.valueOf(id));
         usernameField.setText((String) tableModel.getValueAt(selectedRow, 1));
@@ -137,7 +130,6 @@ public class AdminUserManagementView extends JFrame {
     }
 
     private void loadUsersIntoTable() {
-        // Limpa a tabela
         tableModel.setRowCount(0);
         List<User> users = userDAO.getAllUsers();
         for (User user : users) {
@@ -160,11 +152,10 @@ public class AdminUserManagementView extends JFrame {
             return;
         }
 
-        // Solicitar senha para novo usuário
         JPasswordField passwordField = new JPasswordField();
         int option = JOptionPane.showConfirmDialog(this, passwordField, "Definir senha para " + username, JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (option != JOptionPane.OK_OPTION) {
-            return; // Usuário cancelou
+            return;
         }
         String plainPassword = new String(passwordField.getPassword());
         if (plainPassword.isEmpty()) {
@@ -219,7 +210,6 @@ public class AdminUserManagementView extends JFrame {
         userToUpdate.setUsername(username);
         userToUpdate.setEmail(email);
         userToUpdate.setRole(role);
-        // A senha não é atualizada aqui. Use o botão "Resetar Senha".
 
         if (userDAO.updateUser(userToUpdate)) {
             JOptionPane.showMessageDialog(this, "Usuário atualizado com sucesso!");
@@ -270,12 +260,12 @@ public class AdminUserManagementView extends JFrame {
             return;
         }
         Long id = Long.parseLong(idStr);
-        String username = usernameField.getText(); // mostrar na mensagem
+        String username = usernameField.getText();
 
         JPasswordField passwordField = new JPasswordField();
         int option = JOptionPane.showConfirmDialog(this, passwordField, "Definir NOVA senha para " + username, JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (option != JOptionPane.OK_OPTION) {
-            return; // Usuário cancelou
+            return;
         }
         String plainPassword = new String(passwordField.getPassword());
         if (plainPassword.isEmpty()) {
@@ -309,7 +299,6 @@ public class AdminUserManagementView extends JFrame {
     }
 
     public static void main(String[] args) {
-        // rodar a GUI na Event Dispatch Thread (EDT)
         SwingUtilities.invokeLater(() -> {
             AdminUserManagementView adminView = new AdminUserManagementView();
             adminView.setVisible(true);
